@@ -1,0 +1,100 @@
+#include <iostream>
+#include <string>
+#include <iomanip>
+using namespace std;
+
+class OperatorInfo {
+public:
+    string operatorName;
+
+    void getOperator() {
+        cout << "Enter operator name: ";
+        getline(cin, operatorName);
+    }
+};
+
+class DataPlan {
+public:
+    double totalData, dataUsed, amount;
+    int validity;
+
+    void getPlanDetails() {
+        cout << "Enter total data (GB): ";
+        cin >> totalData;
+        cout << "Enter data used (GB): ";
+        cin >> dataUsed;
+        cout << "Enter recharge amount (Rs): ";
+        cin >> amount;
+        cout << "Enter validity (days): ";
+        cin >> validity;
+    }
+
+    bool validate() {
+        return totalData > 0 && dataUsed >= 0 &&
+               dataUsed <= totalData && amount >= 0 &&
+               validity > 0;
+    }
+};
+
+class DataCalculator {
+public:
+    double remaining, percentage, costPerGB;
+
+    void calculate(DataPlan p) {
+        remaining = p.totalData - p.dataUsed;
+        percentage = (p.dataUsed / p.totalData) * 100;
+        costPerGB = p.amount / p.totalData;
+    }
+};
+
+class UsageDecision {
+public:
+    string getUsageStatus(double percentage) {
+        if (percentage < 40)
+            return "LOW";
+        else if (percentage <= 75)
+            return "MODERATE";
+        else
+            return "HIGH";
+    }
+};
+
+class DataReport {
+public:
+    void displayReport(OperatorInfo op, DataPlan p,
+                       DataCalculator c, UsageDecision d) {
+
+        cout << "\n--- MOBILE DATA USAGE REPORT ---\n";
+        cout << "Operator: " << op.operatorName << endl;
+        cout << "Total data: " << p.totalData << " GB\n";
+        cout << "Data used: " << p.dataUsed << " GB\n";
+        cout << "Remaining data: " << c.remaining << " GB\n";
+        cout << "Usage: " << c.percentage << "%\n";
+        cout << "Recharge amount: Rs. " << p.amount << endl;
+        cout << "Cost per GB: Rs. " << c.costPerGB << endl;
+        cout << "Validity: " << p.validity << " days\n";
+        cout << "Usage status: "
+             << d.getUsageStatus(c.percentage) << endl;
+    }
+};
+
+int main() {
+    OperatorInfo op;
+    DataPlan plan;
+    DataCalculator calc;
+    UsageDecision decision;
+    DataReport report;
+
+    op.getOperator();
+    plan.getPlanDetails();
+
+    if (!plan.validate()) {
+        cout << "Invalid input. Please enter valid values.";
+        return 0;
+    }
+
+    calc.calculate(plan);
+    report.displayReport(op, plan, calc, decision);
+
+    return 0;
+}
